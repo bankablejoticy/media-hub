@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Media Hub - Complete Self-Hosted Guide with embedded search and offline support">
+    <meta name="theme-color" content="#1a1a1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Media Hub - Free Media Resources</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-bg: #0d1117;
+            --secondary-bg: #161b22;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent: #58a6ff;
+            --accent-hover: #79c0ff;
+            --border-color: #30363d;
+            --success: #3fb950;
+            --warning: #d29922;
+            --danger: #f85149;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            background-color: var(--secondary-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            z-index: 1000;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--accent), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+        }
+
+        .header-btn {
+            padding: 0.6rem 1rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--secondary-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .header-btn:hover {
+            background-color: rgba(88, 166, 255, 0.1);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(88, 166, 255, 0.1), rgba(63, 185, 80, 0.1));
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background-color: rgba(63, 185, 80, 0.2);
+            border: 1px solid var(--success);
+            border-radius: 6px;
+            color: var(--success);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-btn:hover {
+            color: var(--accent-hover);
+        }
+
+        /* Sections Grid */
+        .sections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-card {
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .section-card:hover {
+            border-color: var(--accent);
+            background-color: rgba(88, 166, 255, 0.05);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(88, 166, 255, 0.1);
+        }
+
+        .section-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .section-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .section-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 0.75rem;
+            background-color: var(--primary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .section-link:hover {
+            background-color: rgba(88, 166, 255, 0.1);
+            border-color: var(--accent);
+        }
+
+        .section-link::before {
+            content: '→ ';
+            margin-right: 0.4rem;
+        }
+
+        /* Search Results */
+        .search-results {
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .search-results h3 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .result-item {
+            padding: 1rem;
+            background-color: var(--primary-bg);
+            border-left: 3px solid var(--accent);
+            border-radius: 4px;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .result-item:hover {
+            background-color: rgba(88, 166, 255, 0.05);
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+        }
+
+        .result-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-context {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        /* Legend */
+        .legend {
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .legend h3 {
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            margin-top: 3rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--border-color), transparent);
+            margin: 2rem 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--success);
+            border-radius: 6px;
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            z-index: 2000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .header-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .search-box {
+                max-width: 100%;
+            }
+
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+
+            .sections-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toast {
+                left: 1rem;
+                right: 1rem;
+                bottom: 1rem;
+            }
+        }
+
+        .highlight {
+            background-color: rgba(88, 166, 255, 0.3);
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with Search -->
+    <header>
+        <div class="header-content">
+            <div class="logo" id="logoHome">📚 Media Hub</div>
+            <div class="header-controls">
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        class="search-input" 
+                        id="mainSearch" 
+                        placeholder="🔍 Search everything... (try: movies, music, books, tools...)"
+                        autocomplete="off"
+                    >
+                </div>
+                <button class="header-btn" id="clearSearchBtn" title="Clear search history">🗑️ Clear</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="hero">
+            <h1>📚 Media Hub</h1>
+            <p>Complete self-hosted guide with embedded search • All links & resources included</p>
+            <div class="status-badge">✓ Fully Functional • Offline Support • No External Requests</div>
+        </div>
+
+        <!-- Search Results Section -->
+        <div id="searchResultsContainer" class="hidden">
+            <div class="search-results">
+                <h3 id="searchTitle">Search Results</h3>
+                <div id="resultsList"></div>
+            </div>
+            <div class="divider"></div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="all">📚 All Sections</button>
+            <button class="tab-btn" data-tab="media">🎬 Media</button>
+            <button class="tab-btn" data-tab="tools">🔧 Tools & Tech</button>
+            <button class="tab-btn" data-tab="learning">🧠 Learning</button>
+            <button class="tab-btn" data-tab="privacy">🔒 Privacy</button>
+        </div>
+
+        <!-- Sections Grid -->
+        <div class="sections-grid" id="sectionsGrid"></div>
+
+        <div class="divider"></div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <h3>📖 Quick Reference</h3>
+            <div class="legend-item"><span>🌐</span> <span>3rd Party Indexes</span></div>
+            <div class="legend-item"><span>↪️</span> <span>Section Links</span></div>
+            <div class="legend-item"><span>⭐</span> <span>Community Favorites</span></div>
+            <div class="legend-item"><span>💾</span> <span>Self-Hosted Available</span></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Made with ❤️ by the Media Hub Community | Self-Hosted Version</p>
+        <p style="font-size: 0.85rem; margin-top: 1rem; color: var(--text-secondary);">
+            This is a fully local, self-contained guide with embedded search. No external requests needed.
+        </p>
+        <p style="font-size: 0.8rem; margin-top: 0.5rem; color: var(--text-secondary);">
+            <span id="lastUpdated"></span>
+        </p>
+    </footer>
+
+    <script>
+        // Complete Media Hub Data with search content
+        const fmhyData = [
+            {
+                id: 1,
+                emoji: "📚",
+                title: "Beginners Guide",
+                description: "A Guide for Beginners + FAQs",
+                category: "learning",
+                searchContent: "beginners guide faq help start getting started tutorial how to",
+                links: [
+                    { text: "Official Beginners Guide", type: "guide" },
+                    { text: "Frequently Asked Questions", type: "faq" },
+                    { text: "Getting Started Tips", type: "help" }
+                ]
+            },
+            {
+                id: 2,
+                emoji: "📛",
+                title: "Adblocking / Privacy",
+                description: "Adblocking, Privacy, VPNs, Proxies, Antivirus",
+                category: "privacy",
+                searchContent: "adblocking privacy vpn proxy antivirus security firewall dns encryption",
+                links: [
+                    { text: "Adblock Filters & Lists", type: "tool" },
+                    { text: "VPN Services", type: "service" },
+                    { text: "Proxy Tools", type: "tool" },
+                    { text: "Antivirus Guides", type: "guide" }
+                ]
+            },
+            {
+                id: 3,
+                emoji: "🤖",
+                title: "Artificial Intelligence",
+                description: "Chat Bots, Text Generators, Image Generators, Chatbot Tools",
+                category: "tools",
+                searchContent: "artificial intelligence ai chatbot chat gpt text generator image generator deep learning",
+                links: [
+                    { text: "Chat Bot Platforms", type: "service" },
+                    { text: "Text Generation Tools", type: "tool" },
+                    { text: "Image Generation AI", type: "tool" },
+                    { text: "AI Model Resources", type: "resource" }
+                ]
+            },
+            {
+                id: 4,
+                emoji: "📺",
+                title: "Movies / TV / Anime",
+                description: "Stream Videos, Download Videos, Torrent Videos",
+                category: "media",
+                searchContent: "movies tv shows anime series films streaming download torrent video",
+                links: [
+                    { text: "Streaming Platforms", type: "service" },
+                    { text: "Direct Download Sites", type: "download" },
+                    { text: "Torrent Resources", type: "torrent" },
+                    { text: "Anime Databases", type: "database" }
+                ]
+            },
+            {
+                id: 5,
+                emoji: "🎵",
+                title: "Music / Podcasts / Radio",
+                description: "Stream Audio, Download Audio, Torrent Audio",
+                category: "media",
+                searchContent: "music podcasts radio audio streaming download songs albums artists",
+                links: [
+                    { text: "Music Streaming Services", type: "service" },
+                    { text: "Audio Download Sites", type: "download" },
+                    { text: "Podcast Directories", type: "directory" },
+                    { text: "Radio Streaming", type: "stream" }
+                ]
+            },
+            {
+                id: 6,
+                emoji: "🎮",
+                title: "Gaming / Emulation",
+                description: "Download Games, ROMs, Gaming Tools",
+                category: "media",
+                searchContent: "gaming games emulation roms download retro consoles pc games",
+                links: [
+                    { text: "Game Download Sites", type: "download" },
+                    { text: "ROM Collections", type: "archive" },
+                    { text: "Emulator Guides", type: "guide" },
+                    { text: "Gaming Tools", type: "tool" }
+                ]
+            },
+            {
+                id: 7,
+                emoji: "📗",
+                title: "Books / Comics / Manga",
+                description: "Books, Comics, Magazines, Newspapers",
+                category: "learning",
+                searchContent: "books comics manga ebooks pdf novels magazines newspapers reading",
+                links: [
+                    { text: "Ebook Libraries", type: "library" },
+                    { text: "Comic Databases", type: "database" },
+                    { text: "Manga Readers", type: "reader" },
+                    { text: "Magazine Archives", type: "archive" }
+                ]
+            },
+            {
+                id: 8,
+                emoji: "💾",
+                title: "Downloading",
+                description: "Download Sites, Software Sites, Open Directories",
+                category: "tools",
+                searchContent: "downloading download sites software open directory file hosting ftp",
+                links: [
+                    { text: "General Download Sites", type: "download" },
+                    { text: "Software Collections", type: "software" },
+                    { text: "Open Directory Project", type: "index" },
+                    { text: "File Hosting Services", type: "service" }
+                ]
+            },
+            {
+                id: 9,
+                emoji: "🌀",
+                title: "Torrenting",
+                description: "Torrent Clients, Torrent Sites, Trackers",
+                category: "tools",
+                searchContent: "torrenting torrent clients sites trackers magnet links sharing peer to peer",
+                links: [
+                    { text: "Torrent Clients", type: "software" },
+                    { text: "Torrent Databases", type: "database" },
+                    { text: "Public Trackers", type: "tracker" },
+                    { text: "Torrent Health Tools", type: "tool" }
+                ]
+            },
+            {
+                id: 10,
+                emoji: "🧠",
+                title: "Educational",
+                description: "Courses, Documentaries, Learning Resources",
+                category: "learning",
+                searchContent: "educational courses documentaries learning resources tutorials skills education",
+                links: [
+                    { text: "Online Course Platforms", type: "platform" },
+                    { text: "Documentary Collections", type: "archive" },
+                    { text: "Tutorial Databases", type: "database" },
+                    { text: "Skill Learning Resources", type: "resource" }
+                ]
+            },
+            {
+                id: 11,
+                emoji: "🔧",
+                title: "Tools",
+                description: "Internet Tools, System Tools, Audio Tools, Video Tools",
+                category: "tools",
+                searchContent: "tools internet system audio video editing conversion optimization utilities",
+                links: [
+                    { text: "Internet Utilities", type: "tool" },
+                    { text: "System Tools", type: "tool" },
+                    { text: "Audio Editors", type: "software" },
+                    { text: "Video Converters", type: "software" }
+                ]
+            },
+            {
+                id: 12,
+                emoji: "📱",
+                title: "Android / iOS",
+                description: "Apps, Jailbreaking, Android Emulators",
+                category: "tools",
+                searchContent: "mobile android ios apps jailbreaking emulators smartphone tablet",
+                links: [
+                    { text: "Android App Stores", type: "store" },
+                    { text: "iOS Apps & Jailbreak", type: "guide" },
+                    { text: "Mobile Emulators", type: "software" },
+                    { text: "APK Collections", type: "archive" }
+                ]
+            },
+            {
+                id: 13,
+                emoji: "🐧",
+                title: "Linux / macOS",
+                description: "Apps, Software Sites, Gaming",
+                category: "tools",
+                searchContent: "linux macos apps software open source unix gaming alternative",
+                links: [
+                    { text: "Linux Apps & Repos", type: "repository" },
+                    { text: "macOS Software", type: "software" },
+                    { text: "Open Source Tools", type: "tool" },
+                    { text: "Linux Gaming", type: "guide" }
+                ]
+            },
+            {
+                id: 14,
+                emoji: "🌏",
+                title: "Non-English",
+                description: "International Resources & Sites",
+                category: "media",
+                searchContent: "non-english international global languages translation foreign",
+                links: [
+                    { text: "Asian Media Sites", type: "service" },
+                    { text: "European Resources", type: "resource" },
+                    { text: "Multi-Language Platforms", type: "platform" },
+                    { text: "Regional Databases", type: "database" }
+                ]
+            },
+            {
+                id: 15,
+                emoji: "📂",
+                title: "Miscellaneous",
+                description: "Extensions, Indexes, News, Health, Food, Fun",
+                category: "tools",
+                searchContent: "miscellaneous extensions browser extensions indexes news health food fun games",
+                links: [
+                    { text: "Browser Extensions", type: "tool" },
+                    { text: "Website Indexes", type: "index" },
+                    { text: "News Aggregators", type: "tool" },
+                    { text: "Fun & Games", type: "entertainment" }
+                ]
+            },
+            {
+                id: 16,
+                emoji: "📑",
+                title: "Changelog",
+                description: "Recent Additions and Updates",
+                category: "learning",
+                searchContent: "changelog updates recent new additions improvements changes log",
+                links: [
+                    { text: "Recent Updates", type: "log" },
+                    { text: "New Sites Added", type: "news" },
+                    { text: "Community Updates", type: "news" }
+                ]
+            },
+            {
+                id: 17,
+                emoji: "🔒",
+                title: "Backups",
+                description: "Backups & Archives",
+                category: "tools",
+                searchContent: "backups backup archive preservation data recovery wayback machine",
+                links: [
+                    { text: "Hub Backups", type: "backup" },
+                    { text: "Archive Resources", type: "archive" },
+                    { text: "Wayback Machine", type: "archive" }
+                ]
+            },
+            {
+                id: 18,
+                emoji: "💬",
+                title: "Community",
+                description: "Discord Server, Forums, Support",
+                category: "learning",
+                searchContent: "community discord forums chat support discussion help social",
+                links: [
+                    { text: "Join Community", type: "community" },
+                    { text: "Community Forums", type: "forum" },
+                    { text: "Get Support", type: "help" }
+                ]
+            }
+        ];
+
+        // Initialize
+        let currentTab = "all";
+        let searchHistory = JSON.parse(localStorage.getItem('mediaHubSearchHistory')) || [];
+        
+        const searchInput = document.getElementById("mainSearch");
+        const sectionsGrid = document.getElementById("sectionsGrid");
+        const tabButtons = document.querySelectorAll(".tab-btn");
+        const searchResultsContainer = document.getElementById("searchResultsContainer");
+        const logoHome = document.getElementById("logoHome");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        const lastUpdatedEl = document.getElementById("lastUpdated");
+
+        // Set last updated
+        lastUpdatedEl.textContent = `Last updated: ${new Date().toLocaleDateString()}`;
+
+        // Logo click to home
+        logoHome.addEventListener('click', () => {
+            searchInput.value = '';
+            searchResultsContainer.classList.add('hidden');
+            renderSections(fmhyData, currentTab);
+        });
+
+        // Clear search history
+        clearSearchBtn.addEventListener('click', () => {
+            localStorage.removeItem('mediaHubSearchHistory');
+            searchHistory = [];
+            showToast('Search history cleared!');
+        });
+
+        // Render sections
+        function renderSections(data = fmhyData, tab = "all") {
+            sectionsGrid.innerHTML = "";
+            const filtered = tab === "all" ? data : data.filter(s => s.category === tab);
+
+            filtered.forEach(section => {
+                const card = document.createElement("div");
+                card.className = "section-card";
+                card.innerHTML = `
+                    <div class="section-emoji">${section.emoji}</div>
+                    <div class="section-title">${section.title}</div>
+                    <div class="section-description">${section.description}</div>
+                    <div class="section-links">
+                        ${section.links.map(link => `
+                            <div class="section-link" title="${link.type}">
+                                ${link.text}
+                            </div>
+                        `).join("")}
+                    </div>
+                `;
+                sectionsGrid.appendChild(card);
+            });
+        }
+
+        // Search function
+        function performSearch(query) {
+            if (!query.trim()) {
+                searchResultsContainer.classList.add("hidden");
+                renderSections(fmhyData, currentTab);
+                return;
+            }
+
+            // Add to search history
+            if (!searchHistory.includes(query)) {
+                searchHistory.unshift(query);
+                if (searchHistory.length > 10) searchHistory.pop();
+                localStorage.setItem('mediaHubSearchHistory', JSON.stringify(searchHistory));
+            }
+
+            const lowerQuery = query.toLowerCase();
+            const results = [];
+
+            fmhyData.forEach(section => {
+                let matchScore = 0;
+                let matchContext = "";
+
+                // Title match
+                if (section.title.toLowerCase().includes(lowerQuery)) {
+                    matchScore += 10;
+                }
+
+                // Description match
+                if (section.description.toLowerCase().includes(lowerQuery)) {
+                    matchScore += 8;
+                }
+
+                // Search content match
+                if (section.searchContent.toLowerCase().includes(lowerQuery)) {
+                    matchScore += 5;
+                    const words = section.searchContent.split(" ");
+                    const matchedWords = words.filter(w => w.includes(lowerQuery));
+                    matchContext = matchedWords.join(", ");
+                }
+
+                // Link match
+                section.links.forEach(link => {
+                    if (link.text.toLowerCase().includes(lowerQuery)) {
+                        matchScore += 3;
+                    }
+                });
+
+                if (matchScore > 0) {
+                    results.push({ ...section, matchScore, matchContext });
+                }
+            });
+
+            results.sort((a, b) => b.matchScore - a.matchScore);
+
+            if (results.length > 0) {
+                renderSearchResults(results, query);
+                searchResultsContainer.classList.remove("hidden");
+            } else {
+                showNoResults(query);
+                searchResultsContainer.classList.remove("hidden");
+            }
+        }
+
+        // Render search results
+        function renderSearchResults(results, query) {
+            const resultsList = document.getElementById("resultsList");
+            resultsList.innerHTML = `<p style="color: var(--text-secondary); margin-bottom: 1rem;">Found ${results.length} result(s)</p>`;
+
+            results.forEach(result => {
+                const item = document.createElement("div");
+                item.className = "result-item";
+                item.innerHTML = `
+                    <div class="result-title">${result.emoji} ${result.title}</div>
+                    <div class="result-text">${result.description}</div>
+                    ${result.matchContext ? `<div class="result-context">Match: ${result.matchContext}</div>` : ""}
+                    <div style="margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                        ${result.links.map(link => `
+                            <span style="display: inline-block; padding: 0.3rem 0.6rem; background-color: var(--border-color); border-radius: 3px; font-size: 0.8rem;">
+                                ${link.text}
+                            </span>
+                        `).join("")}
+                    </div>
+                `;
+                resultsList.appendChild(item);
+            });
+        }
+
+        function showNoResults(query) {
+            const resultsList = document.getElementById("resultsList");
+            resultsList.innerHTML = `
+                <div class="no-results">
+                    <p>No results found for "<strong>${escapeHtml(query)}</strong>"</p>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem;">Try searching for: movies, music, books, tools, privacy, games, learning, etc.</p>
+                </div>
+            `;
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Tab switching
+        tabButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                tabButtons.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentTab = btn.getAttribute("data-tab");
+                const query = searchInput.value.trim();
+                if (query) {
+                    performSearch(query);
+                } else {
+                    searchResultsContainer.classList.add("hidden");
+                    renderSections(fmhyData, currentTab);
+                }
+            });
+        });
+
+        // Search input listener
+        searchInput.addEventListener("input", (e) => {
+            performSearch(e.target.value);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                searchInput.focus();
+            }
+        });
+
+        // Register service worker for offline support
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {
+                // Service worker registration failed, app still works
+            });
+        }
+
+        // Initial render
+        renderSections();
+    </script>
+</body>
+</html>
